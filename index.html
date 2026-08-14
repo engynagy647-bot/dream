@@ -1,770 +1,2429 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>D Y L B B - App Flow</title>
+
+  <title>D·Y·L·B·B</title>
+
   <style>
-    /* ------------------------------------
-       1. General & CSS Variables
-    ------------------------------------ */
+
+    /* =====================================================
+       1. COLORS
+    ===================================================== */
+
     :root {
       --bg-color: #FAF5EB;
+
       --text-dark: #1F1235;
+
       --btn-bg: #1A0B2E;
       --btn-text: #FFFFFF;
+
       --coral: #E86A58;
       --yellow: #F0A83A;
+
       --green: #528265;
       --blue: #5C81A6;
+
       --purple: #8B5B8C;
+
       --prof-blue: #1A73E8;
+
       --radius: 24px;
     }
+
+
+    /* =====================================================
+       2. RESET
+    ===================================================== */
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+      font-family:
+        'Segoe UI',
+        Tahoma,
+        Geneva,
+        Verdana,
+        sans-serif;
     }
 
-    html, body {
+
+    html,
+    body {
+
       width: 100%;
       height: 100%;
+
       overflow: hidden;
-      background-color: var(--bg-color);
+
+      background: var(--bg-color);
     }
+
 
     ::-webkit-scrollbar {
       display: none;
     }
 
-    /* Fully Responsive App Frame */
+
+    /* =====================================================
+       3. APP CONTAINER
+    ===================================================== */
+
     .app-container {
+
       width: 100vw;
       height: 100vh;
+
       position: relative;
+
       overflow: hidden;
+
       display: flex;
       flex-direction: column;
     }
 
-    /* Screen Base Styles */
+
+    /* =====================================================
+       4. SCREEN SYSTEM
+    ===================================================== */
+
     .screen {
+
       position: absolute;
+
       top: 0;
       left: 0;
+
       width: 100%;
       height: 100%;
+
       display: flex;
       flex-direction: column;
+
       opacity: 0;
+
       pointer-events: none;
-      transition: opacity 0.4s ease-in-out;
+
+      transition:
+        opacity 0.5s ease-in-out;
+
       padding: 24px 32px;
+
       overflow-y: auto;
-      -ms-overflow-style: none;
+
       scrollbar-width: none;
+
+      z-index: 1;
     }
+
 
     .screen.active {
+
       opacity: 1;
+
       pointer-events: auto;
-    }
 
-    /* ------------------------------------
-       2. Top Header (Fixed at the very top)
-    ------------------------------------ */
-    .header {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 70px;
-      padding: 16px 32px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 20;
-      background: transparent;
-    }
-
-    .header .logo-small {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: bold;
-      letter-spacing: 2px;
-      color: var(--text-dark);
-      font-size: 18px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .lang-btn {
-      background: rgba(26, 11, 46, 0.08);
-      color: var(--text-dark);
-      border: 1px solid rgba(0, 0, 0, 0.15);
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .lang-btn:hover {
-      background: var(--btn-bg);
-      color: #FFF;
-    }
-
-    .menu-icon {
-      font-size: 26px;
-      cursor: pointer;
-      color: var(--text-dark);
-      line-height: 1;
-      user-select: none;
-    }
-
-    /* Screen Content Container (Adjusted for top header space) */
-    .content-area {
-      margin-top: 70px;
-      height: calc(100% - 70px);
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      position: relative;
       z-index: 2;
     }
 
-    /* ------------------------------------
-       3. Professional Side Drawer (Nav)
-    ------------------------------------ */
-    .sidebar-overlay {
+
+    /* =====================================================
+       5. HEADER
+    ===================================================== */
+
+    .header {
+
       position: absolute;
+
       top: 0;
       left: 0;
+
       width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.4);
-      z-index: 99;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-    }
 
-    .sidebar-overlay.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+      height: 82px;
 
-    .sidebar {
-      position: absolute;
-      top: 0;
-      right: -320px;
-      width: 320px;
-      height: 100%;
-      background: #FFFFFF;
-      z-index: 100;
-      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      box-shadow: -5px 0 25px rgba(0,0,0,0.15);
+      padding: 16px 32px;
+
       display: flex;
-      flex-direction: column;
-      padding: 24px;
-    }
 
-    [dir="rtl"] .sidebar {
-      right: auto;
-      left: -320px;
-      transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .sidebar.open {
-      right: 0;
-    }
-
-    [dir="rtl"] .sidebar.open {
-      right: auto;
-      left: 0;
-    }
-
-    .sidebar-header {
-      display: flex;
       justify-content: space-between;
+
       align-items: center;
-      margin-bottom: 24px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid #EEE;
+
+      z-index: 50;
+
+      background: transparent;
     }
 
-    .close-btn {
-      font-size: 22px;
-      font-weight: bold;
-      cursor: pointer;
-      color: #888;
-    }
 
-    .user-profile-card {
-      background: var(--bg-color);
-      border-radius: 16px;
-      padding: 16px;
+    /* LOGO + WORD */
+
+    .logo-small {
+
       display: flex;
+
       align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
+
+      gap: 9px;
+
+      color: var(--text-dark);
+
+      font-size: 18px;
+
+      font-weight: 800;
+
+      letter-spacing: 3px;
+
+      white-space: nowrap;
     }
 
-    .avatar {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--coral);
-      color: #FFF;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
+
+    .logo-small img {
+
+      width: 40px;
+      height: 40px;
+
+      object-fit: contain;
+
+      display: block;
+
+      background: transparent;
+    }
+
+
+    .logo-word {
+
+      color: var(--text-dark);
+
+      font-weight: 800;
+
+      letter-spacing: 3px;
+
       font-size: 18px;
     }
 
-    .user-info h4 {
-      font-size: 15px;
+
+    /* =====================================================
+       6. HEADER ACTIONS
+    ===================================================== */
+
+    .header-actions {
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 16px;
+    }
+
+
+    .lang-btn {
+
+      background:
+        rgba(82, 130, 101, 0.06);
+
       color: var(--text-dark);
+
+      border:
+
+        1px solid
+        rgba(82, 130, 101, 0.35);
+
+      padding:
+
+        10px 18px;
+
+      border-radius: 25px;
+
+      font-size: 14px;
+
+      font-weight: 700;
+
+      cursor: pointer;
+
+      transition: 0.25s;
+    }
+
+
+    .lang-btn:hover {
+
+      background: var(--green);
+
+      color: white;
+
+      transform: translateY(-2px);
+    }
+
+
+    .menu-icon {
+
+      font-size: 29px;
+
+      cursor: pointer;
+
+      color: var(--text-dark);
+
+      line-height: 1;
+
+      user-select: none;
+
+      transition: 0.2s;
+    }
+
+
+    .menu-icon:hover {
+
+      transform: scale(1.08);
+    }
+
+
+    /* =====================================================
+       7. CONTENT AREA
+    ===================================================== */
+
+    .content-area {
+
+      margin-top: 70px;
+
+      height:
+        calc(100% - 70px);
+
+      width: 100%;
+
+      display: flex;
+
+      flex-direction: column;
+
+      position: relative;
+
+      z-index: 5;
+    }
+
+
+    /* =====================================================
+       8. SIDEBAR
+    ===================================================== */
+
+    .sidebar-overlay {
+
+      position: absolute;
+
+      top: 0;
+      left: 0;
+
+      width: 100%;
+      height: 100%;
+
+      background:
+        rgba(0, 0, 0, 0.4);
+
+      z-index: 99;
+
+      opacity: 0;
+
+      pointer-events: none;
+
+      transition: 0.3s;
+    }
+
+
+    .sidebar-overlay.open {
+
+      opacity: 1;
+
+      pointer-events: auto;
+    }
+
+
+    .sidebar {
+
+      position: absolute;
+
+      top: 0;
+
+      right: -320px;
+
+      width: 320px;
+
+      height: 100%;
+
+      background: #FFFFFF;
+
+      z-index: 100;
+
+      transition:
+        right 0.3s
+        cubic-bezier(
+          0.4,
+          0,
+          0.2,
+          1
+        );
+
+      box-shadow:
+        -5px 0 25px
+        rgba(0, 0, 0, 0.15);
+
+      display: flex;
+
+      flex-direction: column;
+
+      padding: 24px;
+    }
+
+
+    [dir="rtl"] .sidebar {
+
+      right: auto;
+
+      left: -320px;
+
+      transition:
+        left 0.3s
+        cubic-bezier(
+          0.4,
+          0,
+          0.2,
+          1
+        );
+    }
+
+
+    .sidebar.open {
+
+      right: 0;
+    }
+
+
+    [dir="rtl"] .sidebar.open {
+
+      right: auto;
+
+      left: 0;
+    }
+
+
+    .sidebar-header {
+
+      display: flex;
+
+      justify-content:
+        space-between;
+
+      align-items: center;
+
+      margin-bottom: 24px;
+
+      padding-bottom: 12px;
+
+      border-bottom:
+        1px solid #EEE;
+    }
+
+
+    .close-btn {
+
+      font-size: 22px;
+
+      font-weight: bold;
+
+      cursor: pointer;
+
+      color: #888;
+    }
+
+
+    .user-profile-card {
+
+      background:
+        var(--bg-color);
+
+      border-radius: 16px;
+
+      padding: 16px;
+
+      display: flex;
+
+      align-items: center;
+
+      gap: 12px;
+
+      margin-bottom: 24px;
+    }
+
+
+    .avatar {
+
+      width: 44px;
+      height: 44px;
+
+      border-radius: 50%;
+
+      background:
+        var(--coral);
+
+      color: #FFF;
+
+      display: flex;
+
+      align-items: center;
+      justify-content: center;
+
+      font-weight: bold;
+
+      font-size: 18px;
+    }
+
+
+    .user-info h4 {
+
+      font-size: 15px;
+
+      color:
+        var(--text-dark);
+
       font-weight: 700;
     }
 
+
     .user-info p {
+
       font-size: 12px;
+
       color: #777;
     }
 
+
     .menu-items {
+
       display: flex;
+
       flex-direction: column;
+
       gap: 12px;
     }
+
 
     .menu-item {
+
       display: flex;
+
       align-items: center;
+
       gap: 12px;
+
       padding: 12px;
+
       border-radius: 12px;
-      color: var(--text-dark);
+
+      color:
+        var(--text-dark);
+
       text-decoration: none;
+
       font-weight: 600;
+
       font-size: 14px;
+
       cursor: pointer;
-      transition: background 0.2s;
+
+      transition: 0.2s;
     }
 
+
     .menu-item:hover {
+
       background: #F4F4F4;
     }
 
-    /* ------------------------------------
-       4. Buttons & UI Elements
-    ------------------------------------ */
+
+    /* =====================================================
+       9. BUTTONS
+    ===================================================== */
+
     .btn {
-      background-color: var(--btn-bg);
-      color: var(--btn-text);
+
+      background-color:
+        var(--btn-bg);
+
+      color:
+        var(--btn-text);
+
       border: none;
-      padding: 14px 32px;
+
+      padding:
+        14px 32px;
+
       border-radius: 30px;
+
       font-size: 16px;
-      font-weight: 600;
+
+      font-weight: 700;
+
       cursor: pointer;
+
       display: inline-flex;
+
       align-items: center;
+
       justify-content: center;
+
       gap: 8px;
-      transition: transform 0.2s, background-color 0.2s;
+
+      transition:
+        transform 0.2s,
+        background-color 0.2s;
+
       width: fit-content;
     }
 
+
     .btn:hover {
-      transform: translateY(-2px);
-      background-color: #2D144D;
+
+      transform:
+        translateY(-2px);
+
+      background-color:
+        #2D144D;
     }
+
 
     .btn-full {
+
       width: 100%;
     }
 
-    /* Background Decor Shapes */
+
+    /* =====================================================
+       10. BACKGROUND SHAPES
+    ===================================================== */
+
     .shape-top-right {
+
       position: absolute;
+
       top: -60px;
+
       right: -60px;
+
       width: 260px;
+
       height: 260px;
-      background-color: var(--green);
+
+      background-color:
+        var(--green);
+
       border-radius: 50%;
+
       z-index: 0;
     }
+
 
     .shape-bottom-left {
+
       position: absolute;
+
       bottom: -50px;
+
       left: -50px;
+
       width: 220px;
+
       height: 220px;
-      background-color: var(--blue);
+
+      background-color:
+        var(--blue);
+
       border-radius: 50%;
+
       z-index: 0;
     }
+
 
     .shape-bottom-right {
+
       position: absolute;
+
       bottom: -40px;
+
       right: -40px;
+
       width: 180px;
+
       height: 180px;
-      background-color: var(--coral);
+
+      background-color:
+        var(--coral);
+
       border-radius: 50%;
+
       z-index: 0;
     }
 
-    /* Splash Screen */
+
+    /* =====================================================
+       11. SPLASH SCREEN
+    ===================================================== */
+
     .logo-container {
+
       width: 100%;
       height: 100%;
+
       display: flex;
+
       flex-direction: column;
+
       justify-content: center;
+
       align-items: center;
     }
 
-    .flower-svg { width: 140px; height: 140px; }
 
-    #splash-screen.active .flower-svg {
-      animation: floatPath 3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    /*
+      مهم:
+      دي هي الـ FLOWER القديمة اللي بتتحرك
+      ومش هنغير شكلها.
+    */
+
+    .flower-svg {
+
+      width: 140px;
+      height: 140px;
     }
+
+
+    #splash-screen.active
+    .flower-svg {
+
+      animation:
+        floatPath
+        3s
+        cubic-bezier(
+          0.4,
+          0,
+          0.2,
+          1
+        )
+        forwards;
+    }
+
 
     @keyframes floatPath {
-      0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-      40% { transform: translate(-40px, -20px) scale(0.9) rotate(-15deg); }
-      70% { transform: translate(60px, -40px) scale(0.8) rotate(10deg); }
-      100% { transform: translate(100px, -10px) scale(0.4) rotate(45deg); opacity: 0; }
+
+      0% {
+
+        transform:
+          translate(0, 0)
+          scale(1)
+          rotate(0deg);
+
+        opacity: 1;
+      }
+
+
+      40% {
+
+        transform:
+          translate(-40px, -20px)
+          scale(0.9)
+          rotate(-15deg);
+
+        opacity: 1;
+      }
+
+
+      70% {
+
+        transform:
+          translate(60px, -40px)
+          scale(0.8)
+          rotate(10deg);
+
+        opacity: 1;
+      }
+
+
+      100% {
+
+        transform:
+          translate(100px, -10px)
+          scale(0.4)
+          rotate(45deg);
+
+        opacity: 0;
+      }
     }
 
+
     .brand-title {
+
       font-size: 28px;
+
       font-weight: 700;
+
       letter-spacing: 6px;
-      color: var(--text-dark);
+
+      color:
+        var(--text-dark);
+
       margin-top: 24px;
     }
 
-    /* Landing Screen Layout */
+
+    /* =====================================================
+       12. LANDING SCREEN
+    ===================================================== */
+
     .landing-content {
+
       max-width: 600px;
+
       justify-content: center;
+
       display: flex;
+
       flex-direction: column;
+
       height: 100%;
     }
 
-    .landing-title { font-size: 48px; line-height: 1.15; font-weight: 800; color: var(--text-dark); margin-bottom: 20px; }
-    .landing-title span { display: block; }
-    .t-coral { color: var(--coral); }
-    .t-green { color: var(--green); }
-    .t-blue { color: var(--blue); }
-    .landing-desc { font-size: 16px; color: #666; line-height: 1.6; margin-bottom: 28px; }
 
-    /* Message Screen Layout */
+    .landing-title {
+
+      font-size: 48px;
+
+      line-height: 1.15;
+
+      font-weight: 800;
+
+      color:
+        var(--text-dark);
+
+      margin-bottom: 20px;
+    }
+
+
+    .landing-title span {
+
+      display: block;
+    }
+
+
+    .t-coral {
+
+      color:
+        var(--coral);
+    }
+
+
+    .t-green {
+
+      color:
+        var(--green);
+    }
+
+
+    .t-blue {
+
+      color:
+        var(--blue);
+    }
+
+
+    .landing-desc {
+
+      font-size: 16px;
+
+      color: #666;
+
+      line-height: 1.6;
+
+      margin-bottom: 28px;
+    }
+
+
+    /* =====================================================
+       13. MESSAGE SCREEN
+    ===================================================== */
+
     .message-container {
+
       display: flex;
+
       flex-direction: column;
+
       align-items: center;
+
       justify-content: center;
+
       height: 100%;
+
       text-align: center;
     }
 
+
     .message-card {
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(10px);
-      border-radius: var(--radius);
-      padding: 32px 24px;
+
+      background:
+        rgba(
+          255,
+          255,
+          255,
+          0.7
+        );
+
+      backdrop-filter:
+        blur(10px);
+
+      border-radius:
+        var(--radius);
+
+      padding:
+        32px 24px;
+
       max-width: 500px;
+
       width: 100%;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+
+      box-shadow:
+        0 10px 25px
+        rgba(0,0,0,0.03);
+
       margin-bottom: 24px;
     }
-    .message-card p { font-size: 16px; color: var(--text-dark); line-height: 1.8; margin-bottom: 8px; font-weight: 600; }
-    .message-card .highlight { color: var(--coral); font-size: 18px; font-weight: 700; }
 
-    /* Forms & Auth UI */
+
+    .message-card p {
+
+      font-size: 16px;
+
+      color:
+        var(--text-dark);
+
+      line-height: 1.8;
+
+      margin-bottom: 8px;
+
+      font-weight: 600;
+    }
+
+
+    .message-card
+    .highlight {
+
+      color:
+        var(--coral);
+
+      font-size: 18px;
+
+      font-weight: 700;
+    }
+
+
+    /* =====================================================
+       14. AUTH
+    ===================================================== */
+
     .auth-wrapper {
+
       max-width: 420px;
+
       width: 100%;
+
       margin: auto;
     }
 
-    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; width: 100%; text-align: left; }
-    [dir="rtl"] .form-group { text-align: right; }
-    .form-group label { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+
+    .form-group {
+
+      display: flex;
+
+      flex-direction: column;
+
+      gap: 6px;
+
+      margin-bottom: 16px;
+
+      width: 100%;
+
+      text-align: left;
+    }
+
+
+    [dir="rtl"]
+    .form-group {
+
+      text-align: right;
+    }
+
+
+    .form-group label {
+
+      font-size: 14px;
+
+      font-weight: 700;
+
+      color:
+        var(--text-dark);
+    }
+
+
     .form-control {
-      width: 100%; padding: 14px 18px; border-radius: 14px; border: 1.5px solid #DDD;
-      background: rgba(255, 255, 255, 0.85); font-size: 15px; outline: none; transition: border-color 0.2s;
-    }
-    .form-control:focus { border-color: var(--prof-blue); background: #FFF; }
 
-    .auth-title { font-size: 30px; font-weight: 800; color: var(--text-dark); margin-bottom: 6px; }
-    .auth-subtitle { font-size: 14px; color: #666; margin-bottom: 24px; }
+      width: 100%;
+
+      padding:
+        14px 18px;
+
+      border-radius: 14px;
+
+      border:
+        1.5px solid #DDD;
+
+      background:
+        rgba(
+          255,
+          255,
+          255,
+          0.85
+        );
+
+      font-size: 15px;
+
+      outline: none;
+
+      transition:
+        border-color 0.2s;
+    }
+
+
+    .form-control:focus {
+
+      border-color:
+        var(--prof-blue);
+
+      background:
+        #FFF;
+    }
+
+
+    .auth-title {
+
+      font-size: 30px;
+
+      font-weight: 800;
+
+      color:
+        var(--text-dark);
+
+      margin-bottom: 6px;
+    }
+
+
+    .auth-subtitle {
+
+      font-size: 14px;
+
+      color: #666;
+
+      margin-bottom: 24px;
+    }
+
+
     .create-account-link {
-      margin-top: 18px; font-size: 15px; font-weight: 800; color: var(--prof-blue);
-      cursor: pointer; text-decoration: underline; display: block;
+
+      margin-top: 18px;
+
+      font-size: 15px;
+
+      font-weight: 800;
+
+      color:
+        var(--prof-blue);
+
+      cursor: pointer;
+
+      text-decoration:
+        underline;
+
+      display: block;
     }
 
-    /* Final Canvas Title */
-    .canvas-title { font-size: 32px; font-weight: 800; color: var(--text-dark); letter-spacing: 2px; text-transform: uppercase; margin-top: 40px; text-align: center; }
 
-    /* Desktop Adjustments */
+    /* =====================================================
+       15. DNA
+    ===================================================== */
+
+    .canvas-title {
+
+      font-size: 32px;
+
+      font-weight: 800;
+
+      color:
+        var(--text-dark);
+
+      letter-spacing: 2px;
+
+      text-transform: uppercase;
+
+      margin-top: 40px;
+
+      text-align: center;
+    }
+
+
+    /* =====================================================
+       16. DESKTOP
+    ===================================================== */
+
     @media (min-width: 768px) {
-      .screen { padding: 32px 64px; }
-      .landing-title { font-size: 56px; }
-      .landing-desc { font-size: 18px; }
+
+      .screen {
+
+        padding:
+          32px 64px;
+      }
+
+
+      .landing-title {
+
+        font-size: 56px;
+      }
+
+
+      .landing-desc {
+
+        font-size: 18px;
+      }
+
+
+      .logo-small img {
+
+        width: 44px;
+        height: 44px;
+      }
+
+
+      .logo-word {
+
+        font-size: 20px;
+      }
     }
+
+
+    /* =====================================================
+       17. MOBILE
+    ===================================================== */
+
+    @media (max-width: 600px) {
+
+      .header {
+
+        height: 76px;
+
+        padding:
+          14px 20px;
+      }
+
+
+      .logo-small {
+
+        gap: 6px;
+
+        font-size: 14px;
+
+        letter-spacing: 2px;
+      }
+
+
+      .logo-small img {
+
+        width: 38px;
+        height: 38px;
+      }
+
+
+      .logo-word {
+
+        font-size: 15px;
+
+        letter-spacing: 2px;
+      }
+
+
+      .header-actions {
+
+        gap: 10px;
+      }
+
+
+      .lang-btn {
+
+        padding:
+          8px 12px;
+
+        font-size: 12px;
+      }
+
+
+      .menu-icon {
+
+        font-size: 26px;
+      }
+
+
+      .landing-content {
+
+        justify-content: center;
+
+        padding-top: 40px;
+      }
+
+
+      .landing-title {
+
+        font-size: 46px;
+      }
+
+
+      .landing-desc {
+
+        font-size: 15px;
+      }
+
+
+      .shape-top-right {
+
+        width: 250px;
+
+        height: 250px;
+
+        top: -65px;
+
+        right: -75px;
+      }
+
+
+      .shape-bottom-left {
+
+        width: 210px;
+
+        height: 210px;
+      }
+
+
+      .shape-bottom-right {
+
+        width: 175px;
+
+        height: 175px;
+      }
+    }
+
   </style>
 </head>
+
+
 <body>
 
   <div class="app-container">
 
-    <!-- Header (Shared Across Screens) -->
+
+    <!-- =================================================
+         HEADER
+         Logo.jpeg + D·Y·L·B·B
+    ================================================== -->
+
     <div class="header">
+
       <div class="logo-small">
-        <svg width="24" height="24" viewBox="0 0 100 100">
-          <circle cx="50" cy="32" r="14" fill="#E86A58" />
-          <circle cx="68" cy="44" r="14" fill="#F0A83A" />
-          <circle cx="62" cy="66" r="14" fill="#528265" />
-          <circle cx="38" cy="66" r="14" fill="#5C81A6" />
-          <circle cx="32" cy="44" r="14" fill="#8B5B8C" />
-        </svg>
-        D·Y·L·B·B
+
+        <!--
+          حطي Logo.jpeg في نفس فولدر الـHTML
+        -->
+
+        <img
+          src="Logo.jpeg"
+          alt="DYLBB Logo"
+        >
+
+        <span class="logo-word">
+          D · Y · L · B · B
+        </span>
+
       </div>
+
+
       <div class="header-actions">
-        <button class="lang-btn" onclick="toggleLanguage()">🌐 العربية</button>
-        <div class="menu-icon" onclick="toggleMenu()">&#9776;</div>
+
+        <button
+          class="lang-btn"
+          onclick="toggleLanguage()"
+        >
+          🌐 العربية
+        </button>
+
+
+        <div
+          class="menu-icon"
+          onclick="toggleMenu()"
+        >
+          &#9776;
+        </div>
+
       </div>
+
     </div>
 
-    <!-- Professional Side Menu -->
-    <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleMenu()"></div>
-    <div class="sidebar" id="sidebar">
+
+
+    <!-- =================================================
+         SIDEBAR
+    ================================================== -->
+
+    <div
+      class="sidebar-overlay"
+      id="sidebar-overlay"
+      onclick="toggleMenu()"
+    ></div>
+
+
+    <div
+      class="sidebar"
+      id="sidebar"
+    >
+
       <div class="sidebar-header">
-        <span style="font-weight: 800; font-size: 15px;" data-key="menu-title">MENU</span>
-        <span class="close-btn" onclick="toggleMenu()">✕</span>
+
+        <span
+          style="
+            font-weight:800;
+            font-size:15px;
+          "
+          data-key="menu-title"
+        >
+          MENU
+        </span>
+
+
+        <span
+          class="close-btn"
+          onclick="toggleMenu()"
+        >
+          ✕
+        </span>
+
       </div>
+
 
       <div class="user-profile-card">
-        <div class="avatar">U</div>
-        <div class="user-info">
-          <h4 data-key="acc-heading">Your Account</h4>
-          <p>guest.user@dylbb.com</p>
+
+        <div class="avatar">
+          U
         </div>
+
+
+        <div class="user-info">
+
+          <h4 data-key="acc-heading">
+            Your Account
+          </h4>
+
+          <p>
+            guest.user@dylbb.com
+          </p>
+
+        </div>
+
       </div>
+
 
       <div class="menu-items">
-        <a class="menu-item">👤 <span data-key="menu-profile">Profile Settings</span></a>
-        <a class="menu-item">🧬 <span data-key="menu-dna">My DNA Results</span></a>
-        <a class="menu-item">⚙️ <span data-key="menu-app-settings">App Settings</span></a>
-        <a class="menu-item" style="color: var(--coral);">🔒 <span data-key="menu-logout">Log Out</span></a>
+
+        <a class="menu-item">
+          👤
+          <span data-key="menu-profile">
+            Profile Settings
+          </span>
+        </a>
+
+
+        <a class="menu-item">
+          🧬
+          <span data-key="menu-dna">
+            My DNA Results
+          </span>
+        </a>
+
+
+        <a class="menu-item">
+          ⚙️
+          <span data-key="menu-app-settings">
+            App Settings
+          </span>
+        </a>
+
+
+        <a
+          class="menu-item"
+          style="color:var(--coral);"
+        >
+          🔒
+          <span data-key="menu-logout">
+            Log Out
+          </span>
+        </a>
+
       </div>
+
     </div>
 
-    <!-- SCREEN 1: Splash Animation -->
-    <div id="splash-screen" class="screen active">
+
+
+    <!-- =================================================
+         SCREEN 1
+         SPLASH
+    ================================================== -->
+
+    <div
+      id="splash-screen"
+      class="screen active"
+    >
+
       <div class="logo-container">
-        <svg class="flower-svg" viewBox="0 0 100 100">
-          <circle cx="50" cy="32" r="14" fill="#E86A58" />
-          <circle cx="68" cy="44" r="14" fill="#F0A83A" />
-          <circle cx="62" cy="66" r="14" fill="#528265" />
-          <circle cx="38" cy="66" r="14" fill="#5C81A6" />
-          <circle cx="32" cy="44" r="14" fill="#8B5B8C" />
+
+
+        <!--
+          دي الـFLOWER القديمة
+          وبتتحرك لمدة 3 ثواني
+        -->
+
+        <svg
+          class="flower-svg"
+          viewBox="0 0 100 100"
+        >
+
+          <circle
+            cx="50"
+            cy="32"
+            r="14"
+            fill="#E86A58"
+          />
+
+          <circle
+            cx="68"
+            cy="44"
+            r="14"
+            fill="#F0A83A"
+          />
+
+          <circle
+            cx="62"
+            cy="66"
+            r="14"
+            fill="#528265"
+          />
+
+          <circle
+            cx="38"
+            cy="66"
+            r="14"
+            fill="#5C81A6"
+          />
+
+          <circle
+            cx="32"
+            cy="44"
+            r="14"
+            fill="#8B5B8C"
+          />
+
         </svg>
-        <div class="brand-title">D·Y·L·B·B</div>
-      </div>
-    </div>
 
-    <!-- SCREEN 2: Landing -->
-    <div id="landing-screen" class="screen">
-      <div class="shape-top-right"></div>
-      <div class="shape-bottom-right"></div>
-      <div class="shape-bottom-left"></div>
 
-      <div class="content-area">
-        <div class="landing-content">
-          <h1 class="landing-title">
-            <span>You.</span>
-            <span class="t-coral">Design.</span>
-            <span class="t-green">Life.</span>
-            <span class="t-blue">Build.</span>
-            <span>Become.</span>
-          </h1>
-          <p class="landing-desc" data-key="landing-desc">No fixed order. No wrong way.<br>All paths are yours. ❤️</p>
-          <button class="btn" onclick="nextScreen('message-screen')">
-            <span data-key="start-btn">Start</span> &rarr;
-          </button>
+        <div class="brand-title">
+          D·Y·L·B·B
         </div>
+
       </div>
+
     </div>
 
-    <!-- SCREEN 3: Message Screen -->
-    <div id="message-screen" class="screen">
+
+
+    <!-- =================================================
+         SCREEN 2
+         LANDING
+    ================================================== -->
+
+    <div
+      id="landing-screen"
+      class="screen"
+    >
+
       <div class="shape-top-right"></div>
+
+      <div class="shape-bottom-right"></div>
+
       <div class="shape-bottom-left"></div>
 
+
       <div class="content-area">
+
+        <div class="landing-content">
+
+
+          <h1 class="landing-title">
+
+            <span>
+              You.
+            </span>
+
+
+            <span class="t-coral">
+              Design.
+            </span>
+
+
+            <span class="t-green">
+              Life.
+            </span>
+
+
+            <span class="t-blue">
+              Build.
+            </span>
+
+
+            <span>
+              Become.
+            </span>
+
+          </h1>
+
+
+          <p
+            class="landing-desc"
+            data-key="landing-desc"
+          >
+            No fixed order.
+            No wrong way.
+            <br>
+            All paths are yours. ❤️
+          </p>
+
+
+          <button
+            class="btn"
+            onclick="
+              nextScreen('message-screen')
+            "
+          >
+
+            <span data-key="start-btn">
+              Start
+            </span>
+
+            &rarr;
+
+          </button>
+
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+
+    <!-- =================================================
+         SCREEN 3
+         MESSAGE
+    ================================================== -->
+
+    <div
+      id="message-screen"
+      class="screen"
+    >
+
+      <div class="shape-top-right"></div>
+
+      <div class="shape-bottom-left"></div>
+
+
+      <div class="content-area">
+
         <div class="message-container">
+
+
           <div class="message-card">
-            <p data-key="msg-1">You are not talking to an object or an AI</p>
-            <p data-key="msg-2">You are talking to someone who came up with this idea because they were in your place..</p>
-            <p data-key="msg-3">Felt what you feel.. understood all those emotions..</p>
-            <p class="highlight" data-key="msg-4">I wish you a happy life in</p>
-            <p class="highlight" data-key="msg-5">a big, enjoyable journey 🫶</p>
+
+            <p data-key="msg-1">
+              You are not talking to an object or an AI
+            </p>
+
+
+            <p data-key="msg-2">
+              You are talking to someone who came up with
+              this idea because they were in your place..
+            </p>
+
+
+            <p data-key="msg-3">
+              Felt what you feel..
+              understood all those emotions..
+            </p>
+
+
+            <p
+              class="highlight"
+              data-key="msg-4"
+            >
+              I wish you a happy life in
+            </p>
+
+
+            <p
+              class="highlight"
+              data-key="msg-5"
+            >
+              a big, enjoyable journey 🫶
+            </p>
+
           </div>
 
-          <button class="btn" onclick="nextScreen('dna-screen')">
-            <span data-key="ready-btn">I'm ready</span> &rarr;
+
+          <button
+            class="btn"
+            onclick="
+              nextScreen('dna-screen')
+            "
+          >
+
+            <span data-key="ready-btn">
+              I'm ready
+            </span>
+
+            &rarr;
+
           </button>
+
+
         </div>
+
       </div>
+
     </div>
 
-    <!-- SCREEN 4: DNA Intro -->
-    <div id="dna-screen" class="screen">
+
+
+    <!-- =================================================
+         SCREEN 4
+         DNA INTRO
+    ================================================== -->
+
+    <div
+      id="dna-screen"
+      class="screen"
+    >
+
       <div class="shape-bottom-right"></div>
+
       <div class="shape-bottom-left"></div>
 
-      <div class="content-area" style="justify-content: center;">
-        <div style="max-width: 500px;">
-          <h2 style="font-size: 36px; font-weight: 800; color: var(--text-dark);" data-key="dna-intro-title">Let’s discover<br>your DYLBB DNA</h2>
-          <p style="font-size: 15px; color: #666; line-height: 1.5; margin-top: 16px; margin-bottom: 28px;" data-key="dna-intro-desc">
-            There are no right or wrong answers.<br>
-            We just want to understand you,<br>
+
+      <div
+        class="content-area"
+        style="
+          justify-content:center;
+        "
+      >
+
+        <div
+          style="
+            max-width:500px;
+          "
+        >
+
+          <h2
+            style="
+              font-size:36px;
+              font-weight:800;
+              color:var(--text-dark);
+            "
+            data-key="dna-intro-title"
+          >
+            Let's discover
+            <br>
+            your DYLBB DNA
+          </h2>
+
+
+          <p
+            style="
+              font-size:15px;
+              color:#666;
+              line-height:1.5;
+              margin-top:16px;
+              margin-bottom:28px;
+            "
+            data-key="dna-intro-desc"
+          >
+            There are no right or wrong answers.
+            <br>
+            We just want to understand you,
+            <br>
             as you are.
           </p>
-          <button class="btn" onclick="nextScreen('login-screen')">
-            <span data-key="start-dna-btn">Start DNA Journey</span> &rarr;
+
+
+          <button
+            class="btn"
+            onclick="
+              nextScreen('login-screen')
+            "
+          >
+
+            <span data-key="start-dna-btn">
+              Start DNA Journey
+            </span>
+
+            &rarr;
+
           </button>
+
         </div>
+
       </div>
+
     </div>
 
-    <!-- SCREEN 5: Login Screen -->
-    <div id="login-screen" class="screen">
+
+
+    <!-- =================================================
+         SCREEN 5
+         LOGIN
+    ================================================== -->
+
+    <div
+      id="login-screen"
+      class="screen"
+    >
+
       <div class="shape-top-right"></div>
+
       <div class="shape-bottom-left"></div>
 
+
       <div class="content-area">
+
         <div class="auth-wrapper">
-          <h2 class="auth-title" data-key="login-title">Welcome Back</h2>
-          <p class="auth-subtitle" data-key="login-subtitle">Sign in to continue your journey</p>
 
-          <form onsubmit="event.preventDefault();">
+
+          <h2
+            class="auth-title"
+            data-key="login-title"
+          >
+            Welcome Back
+          </h2>
+
+
+          <p
+            class="auth-subtitle"
+            data-key="login-subtitle"
+          >
+            Sign in to continue your journey
+          </p>
+
+
+          <form
+            onsubmit="
+              event.preventDefault();
+            "
+          >
+
+
             <div class="form-group">
-              <label data-key="lbl-email">Email or Username</label>
-              <input type="text" class="form-control" id="input-login-email" placeholder="user@example.com" required>
+
+              <label data-key="lbl-email">
+                Email or Username
+              </label>
+
+
+              <input
+                type="text"
+                class="form-control"
+                id="input-login-email"
+                placeholder="user@example.com"
+                required
+              >
+
             </div>
 
+
+
             <div class="form-group">
-              <label data-key="lbl-password">Password</label>
-              <input type="password" class="form-control" id="input-login-pass" placeholder="••••••••" required>
+
+              <label data-key="lbl-password">
+                Password
+              </label>
+
+
+              <input
+                type="password"
+                class="form-control"
+                id="input-login-pass"
+                placeholder="••••••••"
+                required
+              >
+
             </div>
 
-            <button type="submit" class="btn btn-full" style="margin-top: 12px;">
-              <span data-key="login-btn">Sign In</span>
+
+            <button
+              type="submit"
+              class="btn btn-full"
+              style="
+                margin-top:12px;
+              "
+            >
+
+              <span data-key="login-btn">
+                Sign In
+              </span>
+
             </button>
+
+
           </form>
 
-          <a class="create-account-link" onclick="nextScreen('signup-screen')" data-key="create-acc-link">
-            If you don't have an account, create your account
+
+          <a
+            class="create-account-link"
+            onclick="
+              nextScreen('signup-screen')
+            "
+            data-key="create-acc-link"
+          >
+            If you don't have an account,
+            create your account
           </a>
 
-          <button class="btn btn-full" style="margin-top: 24px; background-color: var(--coral);" onclick="nextScreen('final-dna-screen')">
-            <span data-key="lets-dna-btn">Let's do your DNA</span> &rarr;
+
+          <button
+            class="btn btn-full"
+            style="
+              margin-top:24px;
+              background-color:var(--coral);
+            "
+            onclick="
+              nextScreen('final-dna-screen')
+            "
+          >
+
+            <span data-key="lets-dna-btn">
+              Let's do your DNA
+            </span>
+
+            &rarr;
+
           </button>
+
+
         </div>
+
       </div>
+
     </div>
 
-    <!-- SCREEN 6: Sign Up Screen -->
-    <div id="signup-screen" class="screen">
+
+
+    <!-- =================================================
+         SCREEN 6
+         SIGN UP
+    ================================================== -->
+
+    <div
+      id="signup-screen"
+      class="screen"
+    >
+
       <div class="shape-top-right"></div>
+
       <div class="shape-bottom-right"></div>
 
+
       <div class="content-area">
+
         <div class="auth-wrapper">
-          <h2 class="auth-title" data-key="signup-title">Create Account</h2>
-          <p class="auth-subtitle" data-key="signup-subtitle">Fill in your details to get started</p>
 
-          <form onsubmit="event.preventDefault(); nextScreen('login-screen');">
+
+          <h2
+            class="auth-title"
+            data-key="signup-title"
+          >
+            Create Account
+          </h2>
+
+
+          <p
+            class="auth-subtitle"
+            data-key="signup-subtitle"
+          >
+            Fill in your details to get started
+          </p>
+
+
+          <form
+            onsubmit="
+              event.preventDefault();
+              nextScreen('login-screen');
+            "
+          >
+ <div class="logo-small">
+
+    <img
+        src="Logo.jpeg"
+        alt="DYLBB Logo"
+    >
+
+    <span class="logo-word">
+        D · Y · L · B · B
+    </span>
+
+</div>
+
             <div class="form-group">
-              <label data-key="lbl-fullname">Full Name</label>
-              <input type="text" class="form-control" id="input-signup-name" placeholder="John Doe" required>
+
+              <label data-key="lbl-fullname">
+                Full Name
+              </label>
+
+
+              <input
+                type="text"
+                class="form-control"
+                id="input-signup-name"
+                placeholder="John Doe"
+                required
+              >
+
             </div>
 
-            <div class="form-group">
-              <label data-key="lbl-signup-email">Email Address</label>
-              <input type="email" class="form-control" id="input-signup-email" placeholder="name@example.com" required>
-            </div>
+
 
             <div class="form-group">
-              <label data-key="lbl-signup-pass">Password</label>
-              <input type="password" class="form-control" id="input-signup-pass" placeholder="••••••••" required>
+
+              <label data-key="lbl-signup-email">
+                Email Address
+              </label>
+
+
+              <input
+                type="email"
+                class="form-control"
+                id="input-signup-email"
+                placeholder="name@example.com"
+                required
+              >
+
             </div>
 
-            <button type="submit" class="btn btn-full" style="margin-top: 12px; background-color: var(--green);">
-              <span data-key="done-btn">Done</span> ✓
+
+
+            <div class="form-group">
+
+              <label data-key="lbl-signup-pass">
+                Password
+              </label>
+
+
+              <input
+                type="password"
+                class="form-control"
+                id="input-signup-pass"
+                placeholder="••••••••"
+                required
+              >
+
+            </div>
+
+
+            <button
+              type="submit"
+              class="btn btn-full"
+              style="
+                margin-top:12px;
+                background-color:var(--green);
+              "
+            >
+
+              <span data-key="done-btn">
+                Done
+              </span>
+
+              ✓
+
             </button>
+
+
           </form>
+
         </div>
+
       </div>
+
     </div>
 
-    <!-- SCREEN 7: Final Canvas DNA Screen -->
-    <div id="final-dna-screen" class="screen">
+
+
+    <!-- =================================================
+         SCREEN 7
+         DNA RESULT
+    ================================================== -->
+
+    <div
+      id="final-dna-screen"
+      class="screen"
+    >
+
       <div class="shape-top-right"></div>
+
       <div class="shape-bottom-left"></div>
 
-      <div class="content-area" style="align-items: center;">
-        <h1 class="canvas-title" data-key="your-dna-title">YOUR DNA</h1>
+
+      <div
+        class="content-area"
+        style="
+          align-items:center;
+        "
+      >
+
+        <h1
+          class="canvas-title"
+          data-key="your-dna-title"
+        >
+          YOUR DNA
+        </h1>
+
       </div>
+
     </div>
+
 
   </div>
 
+
+
+  <!-- =================================================
+       JAVASCRIPT
+  ================================================== -->
+
   <script>
+
+
+    /* =================================================
+       LANGUAGE
+    ================================================= */
+
     let currentLang = 'en';
 
+
     const translations = {
+
+
       en: {
-        "menu-title": "MENU",
-        "acc-heading": "Your Account",
-        "menu-profile": "Profile Settings",
-        "menu-dna": "My DNA Results",
-        "menu-app-settings": "App Settings",
-        "menu-logout": "Log Out",
-        "landing-desc": "No fixed order. No wrong way.<br>All paths are yours. ❤️",
-        "start-btn": "Start",
-        "msg-1": "You are not talking to an object or an AI",
-        "msg-2": "You are talking to someone who came up with this idea because they were in your place..",
-        "msg-3": "Felt what you feel.. understood all those emotions..",
-        "msg-4": "I wish you a happy life in",
-        "msg-5": "a big, enjoyable journey 🫶",
-        "ready-btn": "I'm ready",
-        "dna-intro-title": "Let’s discover<br>your DYLBB DNA",
-        "dna-intro-desc": "There are no right or wrong answers.<br>We just want to understand you,<br>as you are.",
-        "start-dna-btn": "Start DNA Journey",
-        "login-title": "Welcome Back",
-        "login-subtitle": "Sign in to continue your journey",
-        "lbl-email": "Email or Username",
-        "lbl-password": "Password",
-        "login-btn": "Sign In",
-        "create-acc-link": "If you don't have an account, create your account",
-        "lets-dna-btn": "Let's do your DNA",
-        "signup-title": "Create Account",
-        "signup-subtitle": "Fill in your details to get started",
-        "lbl-fullname": "Full Name",
-        "lbl-signup-email": "Email Address",
-        "lbl-signup-pass": "Password",
-        "done-btn": "Done",
-        "your-dna-title": "YOUR DNA",
-        // Placeholders
-        "ph-login-email": "user@example.com",
-        "ph-fullname": "John Doe",
-        "ph-signup-email": "name@example.com"
+
+        "menu-title":
+          "MENU",
+
+        "acc-heading":
+          "Your Account",
+
+        "menu-profile":
+          "Profile Settings",
+
+        "menu-dna":
+          "My DNA Results",
+
+        "menu-app-settings":
+          "App Settings",
+
+        "menu-logout":
+          "Log Out",
+
+        "landing-desc":
+          "No fixed order. No wrong way.<br>All paths are yours. ❤️",
+
+        "start-btn":
+          "Start",
+
+        "msg-1":
+          "You are not talking to an object or an AI",
+
+        "msg-2":
+          "You are talking to someone who came up with this idea because they were in your place..",
+
+        "msg-3":
+          "Felt what you feel.. understood all those emotions..",
+
+        "msg-4":
+          "I wish you a happy life in",
+
+        "msg-5":
+          "a big, enjoyable journey 🫶",
+
+        "ready-btn":
+          "I'm ready",
+
+        "dna-intro-title":
+          "Let's discover<br>your DYLBB DNA",
+
+        "dna-intro-desc":
+          "There are no right or wrong answers.<br>We just want to understand you,<br>as you are.",
+
+        "start-dna-btn":
+          "Start DNA Journey",
+
+        "login-title":
+          "Welcome Back",
+
+        "login-subtitle":
+          "Sign in to continue your journey",
+
+        "lbl-email":
+          "Email or Username",
+
+        "lbl-password":
+          "Password",
+
+        "login-btn":
+          "Sign In",
+
+        "create-acc-link":
+          "If you don't have an account, create your account",
+
+        "lets-dna-btn":
+          "Let's do your DNA",
+
+        "signup-title":
+          "Create Account",
+
+        "signup-subtitle":
+          "Fill in your details to get started",
+
+        "lbl-fullname":
+          "Full Name",
+
+        "lbl-signup-email":
+          "Email Address",
+
+        "lbl-signup-pass":
+          "Password",
+
+        "done-btn":
+          "Done",
+
+        "your-dna-title":
+          "YOUR DNA",
+
+        "ph-login-email":
+          "user@example.com",
+
+        "ph-fullname":
+          "John Doe",
+
+        "ph-signup-email":
+          "name@example.com"
+
       },
+
+
       ar: {
-        "menu-title": "القائمة",
-        "acc-heading": "حسابك الشخصي",
-        "menu-profile": "إعدادات الملف الشخصي",
-        "menu-dna": "نتائج الـ DNA الخاصة بي",
-        "menu-app-settings": "إعدادات التطبيق",
-        "menu-logout": "تسجيل الخروج",
-        "landing-desc": "لا يوجد ترتيب محدد. لا يوجد طريق خاطئ.<br>كل الطرق لك. ❤️",
-        "start-btn": "ابدأ",
-        "msg-1": "أنت لا تتحدث إلى جماد أو ذكاء اصطناعي",
-        "msg-2": "أنت تتحدث إلى شخص فكر في هذه الفكرة لأنه كان في مكانك..",
-        "msg-3": "شعر بما تشعر به.. وفهم كل هذه المشاعر..",
-        "msg-4": "أتمنى لك حياة سعيدة في",
-        "msg-5": "رحلة كبيرة وممتعة 🫶",
-        "ready-btn": "أنا جاهز",
-        "dna-intro-title": "دعنا نكتشف<br>DYLBB DNA الخاص بك",
-        "dna-intro-desc": "لا توجد إجابات صحيحة أو خاطئة.<br>نريد فقط أن نفهمك،<br>كما أنت.",
-        "start-dna-btn": "ابدأ رحلة DNA",
-        "login-title": "مرحباً بعودتك",
-        "login-subtitle": "سجل الدخول لمتابعة رحلتك",
-        "lbl-email": "البريد الإلكتروني أو اسم المستخدم",
-        "lbl-password": "كلمة المرور",
-        "login-btn": "تسجيل الدخول",
-        "create-acc-link": "إذا لم يكن لديك حساب، أنشئ حسابك الآن",
-        "lets-dna-btn": "لنبدأ تحديد الـ DNA الخاص بك",
-        "signup-title": "إنشاء حساب جديد",
-        "signup-subtitle": "أدخل بياناتك للبدء",
-        "lbl-fullname": "الاسم الكامل",
-        "lbl-signup-email": "البريد الإلكتروني",
-        "lbl-signup-pass": "كلمة المرور",
-        "done-btn": "تم الحفظ",
-        "your-dna-title": "الـ DNA الخاص بك",
-        // Placeholders
-        "ph-login-email": "اسم المستخدم أو البريد الإلكتروني",
-        "ph-fullname": "الاسم الثلاثي",
-        "ph-signup-email": "البريد الإلكتروني"
+
+        "menu-title":
+          "القائمة",
+
+        "acc-heading":
+          "حسابك الشخصي",
+
+        "menu-profile":
+          "إعدادات الملف الشخصي",
+
+        "menu-dna":
+          "نتائج الـ DNA الخاصة بي",
+
+        "menu-app-settings":
+          "إعدادات التطبيق",
+
+        "menu-logout":
+          "تسجيل الخروج",
+
+        "landing-desc":
+          "لا يوجد ترتيب محدد. لا يوجد طريق خاطئ.<br>كل الطرق لك. ❤️",
+
+        "start-btn":
+          "ابدأ",
+
+        "msg-1":
+          "أنت مش بتتكلم مع جماد ولا AI",
+
+        "msg-2":
+          "أنت بتتكلم مع شخص فكر يعمل الفكرة دي علشان هو كان مكانك..",
+
+        "msg-3":
+          "حس باللي أنت حاسه.. وفاهم مشاعر كتير منها..",
+
+        "msg-4":
+          "أتمنالك حياة سعيدة",
+
+        "msg-5":
+          "في رحلة كبيرة وممتعة 🫶🏻",
+
+        "ready-btn":
+          "أنا جاهز",
+
+        "dna-intro-title":
+          "خلينا نكتشف<br>الـ DYLBB DNA بتاعك",
+
+        "dna-intro-desc":
+          "مفيش إجابات صح أو غلط.<br>إحنا بس عايزين نفهمك،<br>زي ما أنت.",
+
+        "start-dna-btn":
+          "ابدأ رحلة الـ DNA",
+
+        "login-title":
+          "أهلاً بعودتك",
+
+        "login-subtitle":
+          "سجل دخولك علشان تكمل رحلتك",
+
+        "lbl-email":
+          "البريد الإلكتروني أو اسم المستخدم",
+
+        "lbl-password":
+          "كلمة المرور",
+
+        "login-btn":
+          "تسجيل الدخول",
+
+        "create-acc-link":
+          "لو معندكش حساب، اعمل حساب جديد",
+
+        "lets-dna-btn":
+          "يلا نعمل الـ DNA بتاعك",
+
+        "signup-title":
+          "إنشاء حساب",
+
+        "signup-subtitle":
+          "اكتب بياناتك علشان نبدأ",
+
+        "lbl-fullname":
+          "الاسم بالكامل",
+
+        "lbl-signup-email":
+          "البريد الإلكتروني",
+
+        "lbl-signup-pass":
+          "كلمة المرور",
+
+        "done-btn":
+          "تم",
+
+        "your-dna-title":
+          "الـ DNA بتاعك",
+
+        "ph-login-email":
+          "اسم المستخدم أو البريد الإلكتروني",
+
+        "ph-fullname":
+          "الاسم بالكامل",
+
+        "ph-signup-email":
+          "البريد الإلكتروني"
+
       }
+
     };
 
-    // Auto transition Splash to Landing
-    setTimeout(() => {
-      nextScreen('landing-screen');
+
+    /* =================================================
+       SPLASH → LANDING
+    ================================================= */
+
+    setTimeout(function () {
+
+      nextScreen(
+        'landing-screen'
+      );
+
     }, 3000);
 
+
+
+    /* =================================================
+       SCREEN NAVIGATION
+    ================================================= */
+
     function nextScreen(screenId) {
-      const screens = document.querySelectorAll('.screen');
-      screens.forEach(s => s.classList.remove('active'));
-      
-      const targetScreen = document.getElementById(screenId);
-      if(targetScreen) {
-        targetScreen.classList.add('active');
-      }
-    }
 
-    function toggleMenu() {
-      const sidebar = document.getElementById('sidebar');
-      const overlay = document.getElementById('sidebar-overlay');
-      sidebar.classList.toggle('open');
-      overlay.classList.toggle('open');
-    }
+      const screens =
+        document.querySelectorAll(
+          '.screen'
+        );
 
-    function toggleLanguage() {
-      currentLang = currentLang === 'en' ? 'ar' : 'en';
-      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
-      document.documentElement.lang = currentLang;
 
-      // Update Language Button Text
-      document.querySelector('.lang-btn').innerText = currentLang === 'ar' ? '🌐 English' : '🌐 العربية';
+      screens.forEach(function (screen) {
 
-      // Update All Texts
-      document.querySelectorAll('[data-key]').forEach(elem => {
-        const key = elem.getAttribute('data-key');
-        if(translations[currentLang][key]) {
-          elem.innerHTML = translations[currentLang][key];
-        }
+        screen.classList.remove(
+          'active'
+        );
+
       });
 
-      // Update Placeholders dynamically
-      document.getElementById('input-login-email').placeholder = translations[currentLang]["ph-login-email"];
-      document.getElementById('input-signup-name').placeholder = translations[currentLang]["ph-fullname"];
-      document.getElementById('input-signup-email').placeholder = translations[currentLang]["ph-signup-email"];
+
+      const target =
+        document.getElementById(
+          screenId
+        );
+
+
+      if (target) {
+
+        target.classList.add(
+          'active'
+        );
+
+      }
+
     }
+
+
+
+    /* =================================================
+       MENU
+    ================================================= */
+
+    function toggleMenu() {
+
+      const sidebar =
+        document.getElementById(
+          'sidebar'
+        );
+
+
+      const overlay =
+        document.getElementById(
+          'sidebar-overlay'
+        );
+
+
+      sidebar.classList.toggle(
+        'open'
+      );
+
+
+      overlay.classList.toggle(
+        'open'
+      );
+
+    }
+
+
+
+    /* =================================================
+       LANGUAGE
+    ================================================= */
+
+    function toggleLanguage() {
+
+      currentLang =
+        currentLang === 'en'
+          ? 'ar'
+          : 'en';
+
+
+      document.documentElement.dir =
+        currentLang === 'ar'
+          ? 'rtl'
+          : 'ltr';
+
+
+      document.documentElement.lang =
+        currentLang;
+
+
+      document.querySelector(
+        '.lang-btn'
+      ).innerText =
+        currentLang === 'ar'
+          ? '🌐 English'
+          : '🌐 العربية';
+
+
+
+      /* Update text */
+
+      document
+        .querySelectorAll(
+          '[data-key]'
+        )
+        .forEach(function (element) {
+
+          const key =
+            element.getAttribute(
+              'data-key'
+            );
+
+
+          if (
+            translations[currentLang][key]
+          ) {
+
+            element.innerHTML =
+              translations[currentLang][key];
+
+          }
+
+        });
+
+
+
+      /* Update placeholders */
+
+      document.getElementById(
+        'input-login-email'
+      ).placeholder =
+        translations[currentLang]
+        ['ph-login-email'];
+
+
+      document.getElementById(
+        'input-signup-name'
+      ).placeholder =
+        translations[currentLang]
+        ['ph-fullname'];
+
+
+      document.getElementById(
+        'input-signup-email'
+      ).placeholder =
+        translations[currentLang]
+        ['ph-signup-email'];
+
+    }
+
   </script>
+
 </body>
+
 </html>
